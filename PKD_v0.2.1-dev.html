@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Knowledge Database v0.2.1-dev</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#f7f7f7;--bg2:#ffffff;--bg3:#f0f0f0;
+  --border:#e2e2e2;--border2:#cccccc;
+  --text:#1c1c1c;--text2:#5a5a5a;--text3:#999;
+  --orange:#F26522;--orange-d:#d4541a;--orange-l:#fff4ef;--orange-m:#fdd9c5;
+  --green:#2e7d32;--green-bg:#e8f5e9;--green-b:#a5d6a7;
+  --amber:#92400e;--amber-bg:#fffbeb;--amber-b:#fcd34d;
+  --red:#b91c1c;--red-bg:#fef2f2;--red-b:#fca5a5;
+  --blue:#1e40af;--blue-bg:#eff6ff;
+  --charcoal:#2b2b2b;
+  --dev:#7c3aed;--dev-bg:#f5f3ff;--dev-b:#c4b5fd;
+  --r:6px;--rl:10px;
+  --font:'Inter',system-ui,sans-serif;
+  --serif:'Playfair Display',Georgia,serif;
+  --sh:0 1px 3px rgba(0,0,0,0.07);
+}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;}
+.tb{height:52px;background:var(--charcoal);display:flex;align-items:center;padding:0 20px;gap:14px;position:sticky;top:0;z-index:300;}
+.tb-brand{display:flex;align-items:center;gap:11px;}
+.tb-icon{width:34px;height:34px;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.tb-wordmark{display:flex;flex-direction:column;line-height:1;}
+.tb-name{font-family:var(--serif);font-size:15px;font-weight:500;color:#ffffff;letter-spacing:0.01em;white-space:nowrap;}
+.tb-meta{display:flex;align-items:center;gap:6px;margin-top:3px;}
+.tb-ver{font-size:9px;color:rgba(255,255,255,0.3);font-family:monospace;letter-spacing:0.06em;}
+.tb-dev-badge{font-size:8px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;background:var(--dev);color:white;padding:1px 5px;border-radius:3px;font-family:var(--font);}
+.tb-divider{width:1px;height:22px;background:rgba(255,255,255,0.12);margin:0 4px;}
+.tb-sp{flex:1;}
+.tb-user{display:flex;align-items:center;gap:7px;color:rgba(255,255,255,0.7);font-size:12px;cursor:pointer;padding:4px 10px;border-radius:4px;transition:background 0.15s;}
+.tb-user:hover{background:rgba(255,255,255,0.07);}
+.av{width:26px;height:26px;border-radius:50%;background:var(--orange);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;flex-shrink:0;}
+.tb-ibtn{background:none;border:1px solid rgba(255,255,255,0.18);color:rgba(255,255,255,0.7);font-family:var(--font);font-size:11px;padding:4px 10px;border-radius:4px;cursor:pointer;display:flex;align-items:center;gap:5px;transition:all 0.15s;}
+.tb-ibtn:hover{background:rgba(255,255,255,0.07);color:#fff;}
+.tb-ibtn.on{background:var(--orange);border-color:var(--orange);color:#fff;}
+.dev-banner{background:var(--dev-bg);border-bottom:1px solid var(--dev-b);padding:5px 20px;font-size:11px;color:var(--dev);display:flex;align-items:center;gap:7px;font-weight:500;}
+.nav{background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;height:42px;gap:2px;}
+.nb{background:none;border:none;font-family:var(--font);font-size:13px;font-weight:500;color:var(--text2);padding:0 13px;height:42px;cursor:pointer;border-bottom:2px solid transparent;display:flex;align-items:center;gap:6px;transition:all 0.15s;white-space:nowrap;}
+.nb:hover{color:var(--text);}
+.nb.on{color:var(--orange);border-bottom-color:var(--orange);}
+.main{padding:24px 20px;max-width:980px;margin:0 auto;}
+.pt{font-size:19px;font-weight:600;color:var(--charcoal);margin-bottom:3px;letter-spacing:-0.02em;}
+.ps{font-size:13px;color:var(--text2);margin-bottom:20px;}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:18px 20px;margin-bottom:14px;box-shadow:var(--sh);}
+.ct{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--text3);margin-bottom:12px;}
+.fl{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;}
+.fl label{font-size:11px;font-weight:500;color:var(--text2);}
+.fi{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:7px 10px;color:var(--text);font-family:var(--font);font-size:13px;outline:none;transition:border-color 0.15s;width:100%;}
+.fi:focus{border-color:var(--orange);}
+.fi::placeholder{color:var(--text3);}
+select.fi{cursor:pointer;}
+textarea.fi{resize:none;line-height:1.55;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.bp{background:var(--orange);border:none;border-radius:var(--r);color:#fff;font-family:var(--font);font-size:13px;font-weight:600;padding:8px 16px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all 0.15s;}
+.bp:hover{background:var(--orange-d);}
+.bp:disabled{background:var(--bg3);color:var(--text3);cursor:not-allowed;}
+.bp.w{width:100%;justify-content:center;padding:10px;}
+.bs{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);color:var(--text);font-family:var(--font);font-size:12px;font-weight:500;padding:6px 13px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all 0.15s;}
+.bs:hover{border-color:var(--orange);color:var(--orange);}
+.vb{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:6px;background:var(--bg);border:1px dashed var(--border2);border-radius:var(--r);color:var(--text2);font-family:var(--font);font-size:11px;cursor:pointer;transition:all 0.15s;margin-top:5px;}
+.vb:hover{border-color:var(--orange);color:var(--orange);}
+.vb.rec{border-color:var(--red);color:var(--red);background:var(--red-bg);animation:pulse 1.2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.6;}}
+.pill{padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;}
+.pill.s{background:var(--green-bg);color:var(--green);border:1px solid var(--green-b);}
+.pill.d{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-b);}
+.pill.o{background:var(--red-bg);color:var(--red);border:1px solid var(--red-b);}
+.lc{display:flex;align-items:flex-start;gap:10px;padding:11px;background:var(--bg);border-radius:var(--r);margin-bottom:7px;border-left:3px solid transparent;animation:fi 0.3s ease both;}
+.lc.good{border-left-color:var(--green);}
+.lc.risk{border-left-color:var(--red);}
+.lc.action{border-left-color:var(--orange);}
+.li{width:26px;height:26px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;}
+.li.good{background:var(--green-bg);color:var(--green);}
+.li.risk{background:var(--red-bg);color:var(--red);}
+.li.action{background:var(--orange-l);color:var(--orange);}
+.lt{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px;}
+.lt.good{color:var(--green);}
+.lt.risk{color:var(--red);}
+.lt.action{color:var(--orange);}
+.lx{font-size:12px;color:var(--text);line-height:1.5;}
+.tag{display:inline-block;padding:1px 6px;background:var(--bg3);border:1px solid var(--border);border-radius:3px;font-size:10px;color:var(--text2);margin-top:3px;font-family:monospace;}
+.ins{display:flex;align-items:flex-start;gap:9px;padding:11px;background:var(--bg);border-radius:var(--r);margin-bottom:7px;animation:fi 0.3s ease both;}
+.in{width:20px;height:20px;border-radius:50%;background:var(--orange-l);color:var(--orange);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.ix{font-size:12px;line-height:1.6;color:var(--text);}
+.sc{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:14px 16px;box-shadow:var(--sh);}
+.sn{font-size:26px;font-weight:600;letter-spacing:-0.03em;}
+.sl{font-size:11px;color:var(--text2);margin-top:2px;}
+.tt{width:100%;border-collapse:collapse;}
+.tt th{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);padding:7px 11px;border-bottom:1px solid var(--border);text-align:left;background:var(--bg);}
+.tt td{padding:9px 11px;border-bottom:1px solid var(--border);font-size:12px;vertical-align:middle;}
+.tt tr:last-child td{border-bottom:none;}
+.tt tr:hover td{background:var(--bg);}
+.proc{background:var(--orange-l);border:1px solid var(--orange-m);border-radius:var(--rl);padding:14px 16px;display:flex;align-items:flex-start;gap:11px;margin-bottom:14px;}
+.sp{width:15px;height:15px;border:2px solid var(--orange-m);border-top-color:var(--orange);border-radius:50%;animation:spin .8s linear infinite;flex-shrink:0;margin-top:2px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+@keyframes fi{from{opacity:0;transform:translateY(3px);}to{opacity:1;transform:translateY(0);}}
+.ok{background:var(--green-bg);border:1px solid var(--green-b);border-radius:var(--r);padding:9px 13px;display:flex;align-items:center;gap:7px;font-size:12px;color:var(--green);margin-bottom:12px;animation:fi .3s ease;}
+.err-box{background:var(--red-bg);border:1px solid var(--red-b);border-radius:var(--r);padding:9px 13px;display:flex;align-items:flex-start;gap:7px;font-size:12px;color:var(--red);margin-bottom:12px;}
+.warn-box{background:var(--amber-bg);border:1px solid var(--amber-b);border-radius:var(--r);padding:9px 13px;display:flex;align-items:flex-start;gap:7px;font-size:12px;color:var(--amber);margin-bottom:12px;}
+.rc{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rl);padding:18px;box-shadow:var(--sh);animation:fi .3s ease;}
+.rh{display:flex;align-items:center;gap:8px;margin-bottom:12px;padding-bottom:11px;border-bottom:1px solid var(--border);}
+.ab{display:flex;align-items:center;gap:4px;padding:2px 9px;background:var(--orange-l);border-radius:20px;font-size:10px;font-weight:700;color:var(--orange);letter-spacing:.04em;border:1px solid var(--orange-m);}
+.sc2{padding:2px 7px;background:var(--blue-bg);border-radius:3px;font-size:10px;color:var(--blue);font-family:monospace;}
+.wb{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;background:var(--bg2);border:1px solid var(--border);border-radius:20px;font-size:11px;color:var(--text2);margin-bottom:14px;font-family:monospace;}
+.chip{padding:4px 11px;background:var(--bg2);border:1px solid var(--border);border-radius:20px;font-size:11px;color:var(--text2);cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:4px;}
+.chip:hover{border-color:var(--orange);color:var(--orange);background:var(--orange-l);}
+.mo{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;z-index:500;}
+.md{background:var(--bg2);border-radius:var(--rl);padding:26px;width:330px;box-shadow:0 8px 30px rgba(0,0,0,0.18);}
+.err{color:var(--red);font-size:11px;margin-top:5px;}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;}
+.dot.g{background:var(--green);}
+.dot.r{background:var(--red);}
+.think span{display:inline-block;animation:bl 1.2s infinite;opacity:0;}
+.think span:nth-child(2){animation-delay:.2s;}
+.think span:nth-child(3){animation-delay:.4s;}
+@keyframes bl{0%,80%,100%{opacity:0;}40%{opacity:1;}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ================================================================
+   PROJECT KNOWLEDGE DATABASE  v0.2.1-dev
+   DS Smith Engineering
+   Development build — not for release
+   ================================================================ */
+
+const SEED=[{"id":1,"user":"Ben Zareh","project":"Line 4 Extension","phase":"Groundworks / Civil","type":"risk","text":"Groundwork vendor provided civils drawings 3 weeks late — no contractual deadline set in RFQ. Always include submission deadlines with liquidated damages clauses.","tag":"construction","date":1780223313615,"weekOf":"1 Jun 2026"},{"id":2,"user":"Paul Smith","project":"Cell 7 Foundations","phase":"Groundworks / Civil","type":"good","text":"Holding a pre-pour meeting 48hrs before concrete pour with vendor, PM, and site supervisor eliminated all last-minute queries and went smoothly.","tag":"construction","date":1779618513625,"weekOf":"25 May 2026"},{"id":3,"user":"Tom Clarke","project":"Welding Robot Install","phase":"Commissioning","type":"action","text":"OEM training packages rarely cover fault-finding on custom integrations. Specify bespoke training scope explicitly in the RFQ, not as a verbal agreement.","tag":"supplier","date":1779964113625,"weekOf":"25 May 2026"},{"id":4,"user":"David Dodd","project":"Press Install B3","phase":"Concept / Design","type":"risk","text":"Technical spec did not include vibration isolation requirements. Machine was installed and required costly rework after commissioning revealed excessive floor vibration.","tag":"technical","date":1778927313625,"weekOf":"11 May 2026"},{"id":5,"user":"Chris Tullius","project":"Line 4 Extension","phase":"Groundworks / Civil","type":"good","text":"Appointing a dedicated site coordinator (not the PM) for the foundation pour week kept communications clear and the PM free to handle vendor escalations.","tag":"process","date":1780223313625,"weekOf":"1 Jun 2026"},{"id":6,"user":"Samraaj Sandhu","project":"Conveyor System C2","phase":"Training / Handover","type":"action","text":"Vendor safety files were not aligned to our internal EHS template — caused 2-week delay to handover. Include EHS file format requirements in the specification.","tag":"compliance","date":1779445713625,"weekOf":"18 May 2026"},{"id":7,"user":"Ben Zareh","project":"Press Line 6 Upgrade","phase":"Concept / Design","type":"risk","text":"Scope was agreed verbally with operations before engineering review was completed. Changes requested mid-design added 6 weeks to the programme. Always complete a formal scope freeze sign-off before advancing to detailed design.","tag":"planning","date":1777804800000,"weekOf":"5 May 2026"},{"id":8,"user":"Paul Smith","project":"Automated Palletiser P4","phase":"Concept / Design","type":"good","text":"Involving maintenance engineers in the design review stage highlighted several access and serviceability issues before fabrication. This avoided costly design changes during installation.","tag":"process","date":1777372800000,"weekOf":"28 Apr 2026"},{"id":9,"user":"David Dodd","project":"New Production Cell A7","phase":"Concept / Design","type":"action","text":"Always validate floor loading capacity against the machine supplier's dynamic load data — not just static weight. Two machines required additional steel plinth work not budgeted at concept stage.","tag":"technical","date":1776681600000,"weekOf":"21 Apr 2026"},{"id":10,"user":"Howard Carpenter","project":"Conveyor Extension B2","phase":"Concept / Design","type":"risk","text":"The concept design did not account for existing services beneath the floor slab. Ground survey should be a mandatory step before any concept layout is finalised in an existing production environment.","tag":"technical","date":1775904000000,"weekOf":"14 Apr 2026"},{"id":11,"user":"Theresa Vickers","project":"Robotic Weld Cell W3","phase":"Concept / Design","type":"good","text":"Using a 3D model walkthrough with the operations team during concept review secured early buy-in and caught an ergonomic issue with operator access that would have been expensive to resolve post-installation.","tag":"process","date":1775558400000,"weekOf":"7 Apr 2026"},{"id":12,"user":"Samraaj Sandhu","project":"Stretch Wrapper SW1","phase":"Concept / Design","type":"action","text":"Confirm utility supply requirements (compressed air, electrical load, data) with the OEM at concept stage, not procurement. Last-minute utility upgrades caused a 3-week programme delay on this project.","tag":"planning","date":1774780800000,"weekOf":"31 Mar 2026"},{"id":13,"user":"Azim Ahmed Ullah","project":"Line 3 Rebalance","phase":"Concept / Design","type":"risk","text":"Concept business case underestimated civil works costs by 40% because no site investigation was carried out. A preliminary civils assessment should be included in the budget at concept stage for any project involving groundworks.","tag":"commercial","date":1774262400000,"weekOf":"24 Mar 2026"},{"id":14,"user":"Tom Clarke","project":"Ink Mixing Station IMS2","phase":"Concept / Design","type":"good","text":"Benchmarking two competing OEM solutions at concept stage gave leverage during commercial negotiation and resulted in a 12% cost saving versus the initial budget.","tag":"commercial","date":1773744000000,"weekOf":"17 Mar 2026"},{"id":15,"user":"Chris Tullius","project":"Press Line 6 Upgrade","phase":"Concept / Design","type":"action","text":"Issue a concept freeze document to all stakeholders and obtain sign-off before moving to detailed design. Undocumented scope changes at concept stage were the single largest cause of programme overrun on this project.","tag":"process","date":1777632000000,"weekOf":"5 May 2026"},{"id":16,"user":"Ben Zareh","project":"Automated Palletiser P4","phase":"Concept / Design","type":"risk","text":"CE marking requirements and machinery directive compliance were not reviewed at concept stage. Late discovery added 4 weeks to the commissioning programme. Include a compliance checklist as a mandatory concept gate deliverable.","tag":"compliance","date":1777113600000,"weekOf":"28 Apr 2026"},{"id":17,"user":"Paul Smith","project":"New Production Cell A7","phase":"Concept / Design","type":"good","text":"Conducting a HAZOP-lite review at concept stage with EHS, engineering and operations identified a fire suppression requirement early. This was incorporated into the design at no additional cost versus the significant cost of retrofit.","tag":"safety","date":1776768000000,"weekOf":"21 Apr 2026"},{"id":18,"user":"Howard Carpenter","project":"Conveyor Extension B2","phase":"Concept / Design","type":"action","text":"Where a project involves changes to existing fire compartmentation, notify the insurer at concept stage. Approval timelines from insurers can be 8-12 weeks and if left late will delay handover.","tag":"compliance","date":1772966400000,"weekOf":"10 Mar 2026"},{"id":19,"user":"Theresa Vickers","project":"Stretch Wrapper SW1","phase":"Concept / Design","type":"risk","text":"Noise impact assessment was not included in the concept scope. Post-installation noise survey showed levels above 85dB requiring acoustic enclosure not in the original budget.","tag":"safety","date":1772448000000,"weekOf":"3 Mar 2026"},{"id":20,"user":"David Dodd","project":"Press Install B3","phase":"RFQ / Procurement","type":"risk","text":"RFQ issued without a defined factory acceptance test (FAT) protocol. The supplier conducted a FAT to their own standard which missed several integration issues only found on site. Always include a DS Smith FAT checklist as a contractual appendix.","tag":"commercial","date":1778582400000,"weekOf":"12 May 2026"},{"id":21,"user":"Samraaj Sandhu","project":"Robotic Weld Cell W3","phase":"RFQ / Procurement","type":"good","text":"Issuing a detailed technical specification with the RFQ — including interface requirements, safety category, and utility data — resulted in like-for-like quotations that were genuinely comparable and reduced clarification rounds from the usual 6 to just 2.","tag":"technical","date":1777891200000,"weekOf":"5 May 2026"},{"id":22,"user":"Azim Ahmed Ullah","project":"Line 4 Extension","phase":"RFQ / Procurement","type":"action","text":"Always include a schedule of rates for variation works in the RFQ for civil and construction contracts. Agreeing day rates and material uplifts after contract award consistently results in inflated variation costs.","tag":"commercial","date":1777200000000,"weekOf":"28 Apr 2026"},{"id":23,"user":"Tom Clarke","project":"Conveyor System C2","phase":"RFQ / Procurement","type":"risk","text":"The RFQ did not specify a requirement for the vendor to submit a construction-phase programme before works commencement. Vendor arrived on site without a programme, causing coordination failures with other trades.","tag":"planning","date":1776768000000,"weekOf":"21 Apr 2026"},{"id":24,"user":"Chris Tullius","project":"Automated Palletiser P4","phase":"RFQ / Procurement","type":"good","text":"Running a two-stage RFQ process — technical evaluation first, commercial second — prevented the lowest-cost bidder (with an inadequate technical solution) from winning on price alone.","tag":"process","date":1775904000000,"weekOf":"14 Apr 2026"},{"id":25,"user":"Ben Zareh","project":"Ink Mixing Station IMS2","phase":"RFQ / Procurement","type":"action","text":"Specify the format and timing of as-built documentation in the RFQ. Chasing vendors for O&M manuals and electrical schematics after contract award is a significant time drain and delays handover to maintenance.","tag":"compliance","date":1775472000000,"weekOf":"7 Apr 2026"},{"id":26,"user":"Paul Smith","project":"Stretch Wrapper SW1","phase":"RFQ / Procurement","type":"risk","text":"Payment terms were not agreed during procurement and the vendor requested stage payments tied to milestones we could not verify. Agree and document milestone definitions and payment terms in the contract, not after.","tag":"commercial","date":1774953600000,"weekOf":"31 Mar 2026"},{"id":27,"user":"Howard Carpenter","project":"Press Line 6 Upgrade","phase":"RFQ / Procurement","type":"good","text":"Including a reference site visit requirement in the RFQ — asking vendors to provide a comparable installation to inspect — gave confidence in the preferred supplier before award and revealed a weaker candidate's poor installation quality.","tag":"process","date":1774176000000,"weekOf":"24 Mar 2026"},{"id":28,"user":"Theresa Vickers","project":"New Production Cell A7","phase":"RFQ / Procurement","type":"action","text":"Specify insurance requirements and a requirement to name DS Smith as an additional insured in all civil and construction RFQs. Two projects have experienced incidents where inadequate contractor insurance created liability issues.","tag":"compliance","date":1773657600000,"weekOf":"17 Mar 2026"},{"id":29,"user":"David Dodd","project":"Line 3 Rebalance","phase":"RFQ / Procurement","type":"risk","text":"The RFQ scope was written by engineering without operations input. The successful vendor delivered exactly what was specified but it did not meet operational requirements. Always include operations in the RFQ scope sign-off.","tag":"process","date":1773139200000,"weekOf":"10 Mar 2026"},{"id":30,"user":"Samraaj Sandhu","project":"Robotic Weld Cell W3","phase":"RFQ / Procurement","type":"good","text":"Requiring vendors to provide a risk register with their quotation surfaced a ground contamination risk that the preferred vendor had identified on a comparable site. This allowed early budget provision and avoided a significant cost overrun.","tag":"planning","date":1772275200000,"weekOf":"3 Mar 2026"},{"id":31,"user":"Azim Ahmed Ullah","project":"Conveyor Extension B2","phase":"RFQ / Procurement","type":"action","text":"For projects over £100k, always require a performance bond or retention mechanism in the contract. A vendor insolvency mid-project on a comparable scheme meant completion costs fell entirely to DS Smith.","tag":"commercial","date":1771843200000,"weekOf":"24 Feb 2026"},{"id":32,"user":"Tom Clarke","project":"Press Install B3","phase":"RFQ / Procurement","type":"risk","text":"Liquidated damages clauses were included in the contract but no pre-agreed rate was set. When the vendor overran, agreeing a rate retrospectively took 6 weeks and resulted in a lower figure than would have been agreed upfront.","tag":"commercial","date":1771324800000,"weekOf":"17 Feb 2026"},{"id":33,"user":"Chris Tullius","project":"Cell 7 Foundations","phase":"Groundworks / Civil","type":"risk","text":"Concrete poured in ambient temperatures below 5\u00b0C without cold weather working procedures in place. Cube tests failed and the slab required breaking out and re-pouring, adding 3 weeks to the programme. Always check forecast temperatures and have a cold weather plan in place.","tag":"construction","date":1779532800000,"weekOf":"26 May 2026"},{"id":34,"user":"Ben Zareh","project":"Press Line 6 Upgrade","phase":"Groundworks / Civil","type":"good","text":"Commissioning a ground investigation survey before issuing the civils RFQ allowed accurate specification of founding depths and avoided variation claims during construction. Cost of survey was recovered several times over.","tag":"construction","date":1779187200000,"weekOf":"19 May 2026"},{"id":35,"user":"Paul Smith","project":"Automated Palletiser P4","phase":"Groundworks / Civil","type":"action","text":"Appoint a clerk of works or independent inspector for all concrete pours. Self-certification by the civil contractor is not sufficient. An independent check on this project caught a reinforcement placement error before pour.","tag":"construction","date":1778496000000,"weekOf":"12 May 2026"},{"id":36,"user":"David Dodd","project":"New Production Cell A7","phase":"Groundworks / Civil","type":"risk","text":"Excavation revealed previously uncharted drainage runs crossing the foundation zone. Always obtain utility drawings from site services and carry out CAT scanning before any excavation begins, even in well-known sites.","tag":"construction","date":1777804800000,"weekOf":"5 May 2026"},{"id":37,"user":"Howard Carpenter","project":"Line 4 Extension","phase":"Groundworks / Civil","type":"good","text":"Using a temporary road plate over the excavation allowed forklift operations to continue in the adjacent aisle during groundworks with zero production disruption — a straightforward solution that should become standard practice.","tag":"process","date":1777372800000,"weekOf":"28 Apr 2026"},{"id":38,"user":"Theresa Vickers","project":"Conveyor System C2","phase":"Groundworks / Civil","type":"action","text":"Specify the concrete mix design and minimum cube strength in the scope of works, not just in the drawings. Contractors have substituted mixes when not explicitly contractually required, leading to strength failures.","tag":"technical","date":1776508800000,"weekOf":"21 Apr 2026"},{"id":39,"user":"Samraaj Sandhu","project":"Ink Mixing Station IMS2","phase":"Groundworks / Civil","type":"risk","text":"Groundworks contractor did not notify us before backfilling service trenches. Inspection was not possible after backfill and a subsequent leak revealed incorrect pipe jointing. Require witness and inspection sign-off before any backfilling.","tag":"construction","date":1776076800000,"weekOf":"14 Apr 2026"},{"id":40,"user":"Azim Ahmed Ullah","project":"Cell 7 Foundations","phase":"Groundworks / Civil","type":"good","text":"Holding a daily 15-minute site briefing between the PM, civil contractor, and site facilities manager during the groundworks phase resolved access and coordination issues in real time and prevented schedule conflicts.","tag":"process","date":1775558400000,"weekOf":"7 Apr 2026"},{"id":41,"user":"Tom Clarke","project":"Press Install B3","phase":"Groundworks / Civil","type":"action","text":"Include a requirement for contaminated waste testing and disposal certification in all groundworks contracts. Unexpected contamination on this project caused a 2-week programme delay while a licensed disposal route was arranged.","tag":"compliance","date":1774780800000,"weekOf":"31 Mar 2026"},{"id":42,"user":"Chris Tullius","project":"Press Line 6 Upgrade","phase":"Groundworks / Civil","type":"risk","text":"The civils contractor worked over a public bank holiday without informing DS Smith site security. Working outside normal hours without a permit caused a security incident. Contractually require written notification 48hrs before any out-of-hours working.","tag":"compliance","date":1774348800000,"weekOf":"24 Mar 2026"},{"id":43,"user":"Ben Zareh","project":"Automated Palletiser P4","phase":"Groundworks / Civil","type":"good","text":"Requesting a method statement and risk assessment for every distinct civils activity before work commenced — not just a single RAMS for the whole package — significantly improved site safety management during this project.","tag":"safety","date":1773657600000,"weekOf":"17 Mar 2026"},{"id":44,"user":"Paul Smith","project":"New Production Cell A7","phase":"Groundworks / Civil","type":"action","text":"Arrange concrete test cube collection and independent laboratory testing for every pour, not just the main slab. Secondary pours for pedestals and plinths have failed on other projects when not tested.","tag":"construction","date":1773139200000,"weekOf":"10 Mar 2026"},{"id":45,"user":"David Dodd","project":"Line 4 Extension","phase":"Groundworks / Civil","type":"risk","text":"Foundation design was based on nominal floor slab thickness shown on ageing site drawings. Actual slab thickness varied significantly across the zone, requiring additional core samples and revised design. Never rely on original construction drawings without verification.","tag":"technical","date":1772275200000,"weekOf":"3 Mar 2026"},{"id":46,"user":"Howard Carpenter","project":"Robotic Weld Cell W3","phase":"Installation","type":"risk","text":"Machine was delivered 2 days ahead of schedule but the access route through the factory had not been cleared. Delays to rigging and positioning cost half a day of the installation team's time. Confirm access routes and ensure they are kept clear for the full delivery window.","tag":"planning","date":1779792000000,"weekOf":"26 May 2026"},{"id":47,"user":"Theresa Vickers","project":"Press Install B3","phase":"Installation","type":"good","text":"Issuing a detailed installation method statement to all stakeholders (operations, maintenance, EHS, site facilities) 2 weeks before start date eliminated surprises and ensured the permit-to-work system was correctly set up in advance.","tag":"process","date":1779014400000,"weekOf":"19 May 2026"},{"id":48,"user":"Samraaj Sandhu","project":"Conveyor Extension B2","phase":"Installation","type":"action","text":"Always arrange a pre-installation survey with the OEM to confirm anchor bolt positions, levelling tolerances, and floor flatness before the installation crew arrives. Rework to floor surface on this project delayed installation by 1.5 days.","tag":"technical","date":1778496000000,"weekOf":"12 May 2026"},{"id":49,"user":"Azim Ahmed Ullah","project":"Stretch Wrapper SW1","phase":"Installation","type":"risk","text":"Crane lifting operations were planned without a formal lift plan reviewed by a competent person. Last-minute discovery of overhead obstructions required re-rigging. A formal lift plan must be produced and reviewed before any crane lift.","tag":"safety","date":1777977600000,"weekOf":"5 May 2026"},{"id":50,"user":"Tom Clarke","project":"Ink Mixing Station IMS2","phase":"Installation","type":"good","text":"Scheduling electrical isolation and connection works with the site electrical team 4 weeks in advance — rather than the usual 1 week — meant a dedicated resource was available on the day required with no waiting time.","tag":"planning","date":1777113600000,"weekOf":"28 Apr 2026"},{"id":51,"user":"Chris Tullius","project":"Line 3 Rebalance","phase":"Installation","type":"action","text":"Ensure all installation personnel are site-inducted before arrival on the first day. Two contractors on this project had not completed the DS Smith induction and could not work until it was done, wasting 2 hours on day one.","tag":"compliance","date":1776681600000,"weekOf":"21 Apr 2026"},{"id":52,"user":"Ben Zareh","project":"Robotic Weld Cell W3","phase":"Installation","type":"risk","text":"Vendor installation engineers were not familiar with DS Smith's permit-to-work system and initially bypassed it. Embed a DS Smith PTW briefing as a mandatory first activity on day one of any vendor installation.","tag":"safety","date":1776163200000,"weekOf":"14 Apr 2026"},{"id":53,"user":"Paul Smith","project":"Press Install B3","phase":"Installation","type":"good","text":"Using a shared digital snag list (accessible to vendor, PM, and maintenance) during installation meant issues were logged in real time and resolved faster — reducing the traditional end-of-installation snag clearance from 5 days to 2.","tag":"process","date":1775385600000,"weekOf":"7 Apr 2026"},{"id":54,"user":"David Dodd","project":"Conveyor Extension B2","phase":"Installation","type":"action","text":"Confirm final utility connection arrangements in writing with the vendor at least 2 weeks before installation. Assumptions about who provides cable, conduit, and terminations have caused delays on multiple projects.","tag":"technical","date":1774867200000,"weekOf":"31 Mar 2026"},{"id":55,"user":"Howard Carpenter","project":"Stretch Wrapper SW1","phase":"Installation","type":"risk","text":"Installation overran by 3 days because no contingency had been built into the programme. Production was impacted. Always build a minimum 20% programme contingency into the installation phase for first-of-type machines.","tag":"planning","date":1774348800000,"weekOf":"24 Mar 2026"},{"id":56,"user":"Theresa Vickers","project":"Line 3 Rebalance","phase":"Installation","type":"good","text":"Keeping operations supervisors informed with a daily end-of-day installation summary — even just a brief email — maintained confidence and surfaced a production scheduling conflict 2 days before it would have caused disruption.","tag":"process","date":1773484800000,"weekOf":"17 Mar 2026"},{"id":57,"user":"Samraaj Sandhu","project":"Ink Mixing Station IMS2","phase":"Installation","type":"action","text":"Arrange a housekeeping walk-through of the installation area at the end of each working day. Waste and offcuts left overnight on this project caused a near-miss with a forklift truck in the adjacent aisle.","tag":"safety","date":1773052800000,"weekOf":"10 Mar 2026"},{"id":58,"user":"Azim Ahmed Ullah","project":"Line 4 Extension","phase":"Installation","type":"risk","text":"Machine alignment was signed off by the vendor installation team but was found to be out of tolerance during commissioning. Require independent verification of alignment before installation sign-off, particularly for conveyor and press installations.","tag":"technical","date":1772534400000,"weekOf":"3 Mar 2026"},{"id":59,"user":"Tom Clarke","project":"Automated Palletiser P4","phase":"Commissioning","type":"risk","text":"Commissioning was started before all snags from installation were closed. New issues generated during commissioning were mixed with outstanding installation snags, making it impossible to manage the list effectively. Close all installation snags before commissioning begins.","tag":"process","date":1779619200000,"weekOf":"26 May 2026"},{"id":60,"user":"Chris Tullius","project":"Robotic Weld Cell W3","phase":"Commissioning","type":"good","text":"Running commissioning in two phases — first mechanical and electrical, then integrated functional testing with production product — identified integration issues in a controlled environment before full production trials. Adopt this as a standard approach.","tag":"process","date":1779187200000,"weekOf":"19 May 2026"},{"id":61,"user":"Ben Zareh","project":"Press Line 6 Upgrade","phase":"Commissioning","type":"action","text":"Always have a DS Smith electrical engineer witness all electrical commissioning activities and sign off before energisation. Vendor self-certification of electrical works is not acceptable and does not satisfy our insurance requirements.","tag":"compliance","date":1778496000000,"weekOf":"12 May 2026"},{"id":62,"user":"Paul Smith","project":"Conveyor System C2","phase":"Commissioning","type":"risk","text":"Emergency stop circuit was not tested at all E-stop positions before production trials commenced. A non-functioning E-stop was discovered during a production trial. Mandatory E-stop testing at every position must precede any production trials.","tag":"safety","date":1777977600000,"weekOf":"5 May 2026"},{"id":63,"user":"David Dodd","project":"Stretch Wrapper SW1","phase":"Commissioning","type":"good","text":"Creating a commissioning test record sheet — with each test signed off by both the vendor and a DS Smith engineer — provided a complete audit trail and was invaluable when an insurance inspector visited 3 months later.","tag":"compliance","date":1777113600000,"weekOf":"28 Apr 2026"},{"id":64,"user":"Howard Carpenter","project":"Ink Mixing Station IMS2","phase":"Commissioning","type":"action","text":"Specify a minimum throughput rate and uptime figure that must be demonstrated during the commissioning acceptance trial before final payment is released. Subjective commissioning sign-off has led to disputes on previous projects.","tag":"commercial","date":1776681600000,"weekOf":"21 Apr 2026"},{"id":65,"user":"Theresa Vickers","project":"Line 3 Rebalance","phase":"Commissioning","type":"risk","text":"Control system software was loaded and modified on site by the vendor without version control. A software crash during commissioning required a complete reinstall from a backup that was 2 versions old. Require the vendor to maintain version-controlled software records throughout commissioning.","tag":"technical","date":1776163200000,"weekOf":"14 Apr 2026"},{"id":66,"user":"Samraaj Sandhu","project":"Automated Palletiser P4","phase":"Commissioning","type":"good","text":"Involving the maintenance team in commissioning activities — not just as observers but as active participants — accelerated their learning and meant they were confident managing the machine from day one of production.","tag":"process","date":1775385600000,"weekOf":"7 Apr 2026"},{"id":67,"user":"Azim Ahmed Ullah","project":"Press Line 6 Upgrade","phase":"Commissioning","type":"action","text":"Agree and document the definition of commissioning complete before commissioning begins. Disputes over whether commissioning was finished and therefore when the defect liability period started have created commercial conflict on previous projects.","tag":"commercial","date":1774953600000,"weekOf":"31 Mar 2026"},{"id":68,"user":"Tom Clarke","project":"Conveyor System C2","phase":"Commissioning","type":"risk","text":"Vendor commissioning engineers were changed mid-commissioning without notification. The replacement engineer was unfamiliar with the project and required 2 days to get up to speed, causing delay. Include a key personnel clause in the contract.","tag":"supplier","date":1774262400000,"weekOf":"24 Mar 2026"},{"id":69,"user":"Chris Tullius","project":"Robotic Weld Cell W3","phase":"Commissioning","type":"good","text":"Using a production sample run of at least 4 hours — rather than a short demonstration — as the acceptance criterion for commissioning sign-off caught an intermittent fault that would have only appeared under sustained operation.","tag":"process","date":1773744000000,"weekOf":"17 Mar 2026"},{"id":70,"user":"Ben Zareh","project":"Stretch Wrapper SW1","phase":"Commissioning","type":"action","text":"Insist on a network penetration test and cybersecurity review before any machine with a remote access capability is connected to the DS Smith network. This was overlooked on this project and flagged as a risk by IT after commissioning.","tag":"compliance","date":1772880000000,"weekOf":"10 Mar 2026"},{"id":71,"user":"Paul Smith","project":"Line 3 Rebalance","phase":"Commissioning","type":"risk","text":"Noise and vibration measurements were not taken at commissioning. Operators subsequently raised concerns and a post-commissioning survey found levels requiring engineering controls. Always take baseline noise and vibration measurements at commissioning.","tag":"safety","date":1772448000000,"weekOf":"3 Mar 2026"},{"id":72,"user":"David Dodd","project":"Automated Palletiser P4","phase":"Training / Handover","type":"risk","text":"OEM training was delivered to operators in English but several operators were not confident English speakers. Training effectiveness was low and a translated version had to be procured at additional cost. Confirm language requirements with HR before specifying training content in the RFQ.","tag":"supplier","date":1779792000000,"weekOf":"26 May 2026"},{"id":73,"user":"Howard Carpenter","project":"Press Install B3","phase":"Training / Handover","type":"good","text":"Requiring the OEM to deliver training in two sessions — one theoretical, one practical on the live machine — significantly improved operator retention of the material versus a single combined session.","tag":"process","date":1779014400000,"weekOf":"19 May 2026"},{"id":74,"user":"Theresa Vickers","project":"Robotic Weld Cell W3","phase":"Training / Handover","type":"action","text":"Always require the OEM to provide training materials in editable format as well as PDF. DS Smith will need to update procedures over time and re-creating content from scratch because the vendor only supplied locked PDFs is wasteful.","tag":"supplier","date":1778496000000,"weekOf":"12 May 2026"},{"id":75,"user":"Samraaj Sandhu","project":"Conveyor Extension B2","phase":"Training / Handover","type":"risk","text":"Handover occurred before the O&M manual was complete. Maintenance had no documentation for the first 6 weeks of operation. Do not issue a taking-over certificate until all documentation is received and reviewed.","tag":"compliance","date":1777977600000,"weekOf":"5 May 2026"},{"id":76,"user":"Azim Ahmed Ullah","project":"Line 4 Extension","phase":"Training / Handover","type":"good","text":"Including a 30-day post-commissioning support period — with named OEM engineer available by phone — in the contract gave the operations team confidence during early production running and resolved 4 issues that would otherwise have required a site visit.","tag":"commercial","date":1777113600000,"weekOf":"28 Apr 2026"},{"id":77,"user":"Tom Clarke","project":"Stretch Wrapper SW1","phase":"Training / Handover","type":"action","text":"Conduct a formal training needs analysis before the OEM training session. On this project, maintenance received the same operator-level training as operators, missing the fault-finding and calibration content they actually needed.","tag":"process","date":1776681600000,"weekOf":"21 Apr 2026"},{"id":78,"user":"Chris Tullius","project":"Ink Mixing Station IMS2","phase":"Training / Handover","type":"risk","text":"The machine was handed over to production before a formal operator competency assessment had been completed. An untrained operator caused a minor incident in the first week. Operator sign-off on competency should be a prerequisite for production handover.","tag":"safety","date":1776163200000,"weekOf":"14 Apr 2026"},{"id":79,"user":"Ben Zareh","project":"Press Line 6 Upgrade","phase":"Training / Handover","type":"good","text":"Arranging handover to take place at the start of a week — rather than mid-week or on a Friday — meant the full engineering and operations team was available to support the first days of production running, resolving teething issues quickly.","tag":"planning","date":1775385600000,"weekOf":"7 Apr 2026"},{"id":80,"user":"Paul Smith","project":"Line 3 Rebalance","phase":"Training / Handover","type":"action","text":"Require the OEM to demonstrate and sign off preventive maintenance routines — not just describe them — as part of the training package. Maintenance teams learn better from demonstration, and it confirms the OEM's own understanding of the procedures.","tag":"supplier","date":1774953600000,"weekOf":"31 Mar 2026"},{"id":81,"user":"David Dodd","project":"New Production Cell A7","phase":"Training / Handover","type":"risk","text":"Spare parts recommended by the OEM at handover did not align with DS Smith's existing inventory or preferred suppliers. Stockpiling OEM-specified spares tied up capital unnecessarily. Conduct a spare parts rationalisation before accepting the OEM's recommended list.","tag":"planning","date":1774262400000,"weekOf":"24 Mar 2026"},{"id":82,"user":"Howard Carpenter","project":"Automated Palletiser P4","phase":"Training / Handover","type":"good","text":"Using a project-specific WhatsApp group — including the OEM support contact — during the first 4 weeks of production proved extremely effective for rapid issue resolution and reduced formal support call response times significantly.","tag":"process","date":1773744000000,"weekOf":"17 Mar 2026"},{"id":83,"user":"Theresa Vickers","project":"Press Install B3","phase":"Training / Handover","type":"action","text":"Add a clause requiring the OEM to attend site within 48 hours (or provide remote support within 4 hours) during the first 30 days of production. Without this, response times on this project were unacceptably slow during early operation.","tag":"commercial","date":1772880000000,"weekOf":"10 Mar 2026"},{"id":84,"user":"Samraaj Sandhu","project":"Conveyor System C2","phase":"Training / Handover","type":"risk","text":"EHS handover documentation did not include a noise assessment or COSHH data for lubricants used in the machine. Both were required by EHS before the machine could be added to the site risk register. Include EHS documentation requirements explicitly in the handover checklist.","tag":"compliance","date":1772448000000,"weekOf":"3 Mar 2026"},{"id":85,"user":"Azim Ahmed Ullah","project":"Cell 7 Foundations","phase":"Close-out","type":"risk","text":"Final account was not agreed until 8 months after project completion. The vendor raised additional claims that had not been flagged during the project. Agree a final account within 60 days of project completion and document that it is in full and final settlement.","tag":"commercial","date":1779792000000,"weekOf":"26 May 2026"},{"id":86,"user":"Tom Clarke","project":"New Production Cell A7","phase":"Close-out","type":"good","text":"Holding a formal project close-out meeting with the full project team — including operations and maintenance — within 2 weeks of handover captured lessons while they were fresh and produced a quality lessons-learned record that has been referenced on subsequent projects.","tag":"process","date":1779100800000,"weekOf":"19 May 2026"},{"id":87,"user":"Chris Tullius","project":"Robotic Weld Cell W3","phase":"Close-out","type":"action","text":"Always complete a post-project cost review comparing actual costs to budget at a line-by-line level. Knowing where and why cost variances occurred on this project directly improved the accuracy of estimates on the next two similar projects.","tag":"commercial","date":1778582400000,"weekOf":"12 May 2026"},{"id":88,"user":"Ben Zareh","project":"Conveyor Extension B2","phase":"Close-out","type":"risk","text":"Defect liability period expired without a formal inspection being carried out. Several minor defects that would have been vendor liability became DS Smith cost. Diary a formal defect inspection 4 weeks before the defect liability period ends.","tag":"commercial","date":1777804800000,"weekOf":"5 May 2026"},{"id":89,"user":"Paul Smith","project":"Press Line 6 Upgrade","phase":"Close-out","type":"good","text":"Updating the site AutoCAD drawings and asset register within 4 weeks of project close-out — while information was current — avoided the usual situation where as-built records are never completed and future projects work from inaccurate base information.","tag":"process","date":1777372800000,"weekOf":"28 Apr 2026"},{"id":90,"user":"David Dodd","project":"Automated Palletiser P4","phase":"Close-out","type":"action","text":"Archive all project documents — contracts, drawings, FAT records, commissioning records, training records — to a single project folder on the shared drive at close-out. Retrieval of documentation from incomplete project archives has been a recurring issue.","tag":"process","date":1776681600000,"weekOf":"21 Apr 2026"},{"id":91,"user":"Howard Carpenter","project":"Stretch Wrapper SW1","phase":"Close-out","type":"risk","text":"The machine was added to the planned maintenance schedule 3 months after handover because it was not included in the maintenance team's handover briefing. Ensure the maintenance team formally accepts the machine into their planned maintenance system as part of project close-out.","tag":"planning","date":1776163200000,"weekOf":"14 Apr 2026"},{"id":92,"user":"Theresa Vickers","project":"Ink Mixing Station IMS2","phase":"Close-out","type":"good","text":"Issuing a project completion report to all stakeholders — summarising cost, programme, scope changes, and lessons learned — closed the project formally and ensured senior management had visibility of performance before the budget was released.","tag":"process","date":1775299200000,"weekOf":"7 Apr 2026"},{"id":93,"user":"Samraaj Sandhu","project":"Line 3 Rebalance","phase":"Close-out","type":"action","text":"Confirm insurance policy schedules are updated to include new assets within 30 days of handover. Two projects have had delays to policy updates because engineering did not formally notify the insurance team of asset additions.","tag":"compliance","date":1774867200000,"weekOf":"31 Mar 2026"},{"id":94,"user":"Azim Ahmed Ullah","project":"Line 4 Extension","phase":"Close-out","type":"risk","text":"Outstanding vendor invoices were passed to finance without a corresponding goods-received note from the PM. Invoices were paid against incomplete scope. Implement a three-way match process — PO, delivery confirmation, and PM sign-off — before any invoice is approved.","tag":"commercial","date":1774348800000,"weekOf":"24 Mar 2026"},{"id":95,"user":"Tom Clarke","project":"Cell 7 Foundations","phase":"Close-out","type":"good","text":"Photographing all installed equipment, cable routes, and service connections at close-out provided an invaluable visual reference for maintenance and future project teams. This takes less than an hour and should be standard practice.","tag":"process","date":1773571200000,"weekOf":"17 Mar 2026"},{"id":96,"user":"Chris Tullius","project":"New Production Cell A7","phase":"Close-out","type":"action","text":"Submit a post-project benefit realisation review against the original business case 6 months after production start. Without this, capital projects are never formally assessed for whether they delivered the promised return.","tag":"commercial","date":1773139200000,"weekOf":"10 Mar 2026"},{"id":97,"user":"Ben Zareh","project":"Press Install B3","phase":"Close-out","type":"risk","text":"Contractor's temporary site accommodation was removed but temporary electrical supplies and earthing points were left in place and not made safe. Always include a specific works scope for removal and making-safe of all temporary services at project close-out.","tag":"safety","date":1772448000000,"weekOf":"3 Mar 2026"}];
+
+const VER='v0.2.1', BUILD='dev';
+const LKEY='pkd_lessons_v021d', MKEY='pkd_meta_v021d';
+const USERS=[
+  {name:'Chris Tullius',role:'Engineering Manager',initials:'CT'},
+  {name:'Ben Zareh',role:'Project Engineering Manager',initials:'BZ'},
+  {name:'Paul Smith',role:'Project Engineering Manager',initials:'PS'},
+  {name:'David Dodd',role:'Project Engineering Manager',initials:'DD'},
+  {name:'Howard Carpenter',role:'Project Engineering Manager',initials:'HC'},
+  {name:'Samraaj Sandhu',role:'Project Manager',initials:'SS'},
+  {name:'Tom Clarke',role:'Project Manager',initials:'TC'},
+  {name:'Theresa Vickers',role:'Project Manager',initials:'TV'},
+  {name:'Azim Ahmed Ullah',role:'Project Controls Manager',initials:'AA'},
+];
+
+/* ── STORAGE ─────────────────────────────────────────────── */
+function loadLessons(){try{const d=localStorage.getItem(LKEY);return d?JSON.parse(d):SEED.map(l=>({...l}));}catch{return SEED.map(l=>({...l}));}}
+function saveLessons(a){try{localStorage.setItem(LKEY,JSON.stringify(a));}catch{}}
+function loadMeta(){try{const d=localStorage.getItem(MKEY);return d?JSON.parse(d):defaultMeta();}catch{return defaultMeta();}}
+function saveMeta(m){try{localStorage.setItem(MKEY,JSON.stringify(m));}catch{}}
+function defaultMeta(){
+  const n=Date.now(),D=86400000;
+  return{submissions:{'Chris Tullius':n-2*D,'Ben Zareh':n-D,'Paul Smith':n-6*D,'David Dodd':n-10*D,'Howard Carpenter':n-3*D,'Samraaj Sandhu':n-7*D,'Tom Clarke':n-D,'Theresa Vickers':n-9*D,'Azim Ahmed Ullah':n-4*D}};
+}
+
+/* ── SEQUENTIAL ID ───────────────────────────────────────── */
+function nextId(lessons){
+  if(!lessons||!lessons.length)return 1;
+  return Math.max(...lessons.map(l=>Number(l.id)||0))+1;
+}
+
+/* ── RELEVANCE SCORING ───────────────────────────────────── */
+const PHASE_KW={concept:['concept','design','layout','scope','specification','spec','plan','budget','business case','feasibility'],rfq:['rfq','procurement','tender','quote','quotation','bid','contract','vendor','supplier','purchase','commercial','price'],groundwork:['groundwork','foundation','civil','concrete','slab','excavat','dig','pour','earth','soil','drainage'],installation:['install','rigging','delivery','erect','mount','position','crane','lift','bolt','anchor','align'],commissioning:['commission','test','trial','run','energis','start','snag','punch','accept','FAT','SAT'],training:['train','handover','operator','manual','document','instruction','competenc','induct','onboard'],closeout:['close','closeout','final account','defect','warranty','archive','as-built','completion','sign-off']};
+const TAG_KW={construction:['concrete','pour','excavat','civil','ground','slab','foundation','reinforcement','backfill'],supplier:['vendor','OEM','contractor','supplier','subcontract'],technical:['vibration','electrical','software','alignment','tolerance','specification','utility','load'],process:['meeting','communication','coordinator','briefing','method statement','snag'],compliance:['EHS','safety file','RAMS','permit','induction','insurance','CE mark','regulation'],commercial:['cost','budget','payment','invoice','contract','price','claim','variation','damages','bond'],planning:['programme','schedule','timeline','delay','contingency','milestone','deadline','resource'],safety:['PTW','permit to work','lift plan','noise','near-miss','incident','E-stop','hazard']};
+function scoreLesson(l,q){
+  const ql=q.toLowerCase(),lt=l.text.toLowerCase(),lph=l.phase.toLowerCase(),tag=l.tag.toLowerCase();
+  let s=0;
+  ql.split(/\s+/).filter(w=>w.length>3).forEach(w=>{if(lt.includes(w))s+=3;});
+  for(const[ph,kws]of Object.entries(PHASE_KW)){if(kws.some(k=>ql.includes(k))&&kws.some(k=>lph.includes(k)||lt.includes(k)))s+=5;}
+  for(const[tg,kws]of Object.entries(TAG_KW)){if(kws.some(k=>ql.includes(k))&&tag===tg)s+=4;}
+  ['RFQ','foundation','commissioning','training','handover','installation','OEM','contractor','specification','contract','programme','safety','FAT','snag','concrete','payment','insurance','alignment','documentation'].forEach(t=>{if(ql.includes(t.toLowerCase())&&lt.includes(t.toLowerCase()))s+=2;});
+  if((ql.includes('avoid')||ql.includes('risk'))&&l.type==='risk')s+=2;
+  if(ql.includes('best practice')&&l.type==='good')s+=2;
+  if(ql.includes('recommend')&&l.type==='action')s+=2;
+  return s;
+}
+function getRelevant(q,lessons,n=25){
+  const scored=lessons.map(l=>({...l,_s:scoreLesson(l,q)})).sort((a,b)=>b._s-a._s);
+  const tc={};const r=[];
+  for(const l of scored){if(r.length>=n)break;tc[l.tag]=(tc[l.tag]||0);if(tc[l.tag]<6){r.push(l);tc[l.tag]++;}}
+  return r;
+}
+
+/* ── CSV ─────────────────────────────────────────────────── */
+function toCSV(arr){
+  const h=['id','user','project','phase','type','text','tag','date','weekOf'];
+  return[h.join(','),...arr.map(l=>h.map(k=>'"'+String(l[k]===undefined?'':l[k]).replace(/"/g,'""')+'"').join(','))].join('\n');
+}
+function fromCSV(csv){
+  const lines=csv.trim().split('\n'),headers=lines[0].split(',').map(h=>h.replace(/^"|"$/g,'').trim());
+  return lines.slice(1).filter(l=>l.trim()).map(line=>{
+    const vals=[];let cur='',inQ=false;
+    for(const c of line){if(c==='"')inQ=!inQ;else if(c===','&&!inQ){vals.push(cur);cur='';}else cur+=c;}
+    vals.push(cur);
+    const obj={};headers.forEach((h,j)=>{obj[h]=(vals[j]||'').replace(/^"|"$/g,'').trim();});
+    obj.id=Number(obj.id)||0;
+    if(obj.date)obj.date=Number(obj.date);
+    return obj;
+  });
+}
+
+/* ── HELPERS ─────────────────────────────────────────────── */
+function getWeekOf(ts){const d=new Date(ts),m=new Date(d);m.setDate(d.getDate()-d.getDay()+1);return m.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}
+function getWeekString(){return getWeekOf(Date.now());}
+function getStatus(name,meta){const ts=meta.submissions[name];if(!ts)return'overdue';const d=(Date.now()-ts)/86400000;return d<5?'submitted':d<8?'due':'overdue';}
+function daysAgo(ts){if(!ts)return'Never';const d=Math.floor((Date.now()-ts)/86400000);return d===0?'Today':d===1?'Yesterday':d+' days ago';}
+
+/* ── STATE ───────────────────────────────────────────────── */
+let S={view:'capture',user:0,lessons:loadLessons(),meta:loadMeta(),isAdmin:false,showLogin:false,adminErr:'',isRec:false,recTarget:null,recognition:null};
+function set(patch){Object.assign(S,patch);render();}
+
+/* ── VOICE ───────────────────────────────────────────────── */
+function toggleVoice(tid,bid){
+  if(!('webkitSpeechRecognition'in window)&&!('SpeechRecognition'in window)){
+    const ta=document.getElementById(tid);
+    if(ta)ta.value+=(ta.value?' ':'')+`[Voice input works in Chrome or Edge — not supported in this browser.]`;
+    return;
+  }
+  if(S.isRec&&S.recTarget===tid){S.recognition.stop();return;}
+  if(S.isRec)S.recognition.stop();
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=new SR();
+  rec.continuous=true;rec.interimResults=true;rec.lang='en-GB';
+  const btn=document.getElementById(bid),lbl=document.getElementById(bid+'-l');
+  if(btn)btn.classList.add('rec');if(lbl)lbl.textContent='Recording — tap to stop';
+  S.isRec=true;S.recTarget=tid;S.recognition=rec;
+  let final=document.getElementById(tid)?.value||'';
+  rec.onresult=ev=>{let i='';for(let x=ev.resultIndex;x<ev.results.length;x++){if(ev.results[x].isFinal)final+=ev.results[x][0].transcript+' ';else i=ev.results[x][0].transcript;}const ta=document.getElementById(tid);if(ta)ta.value=final+i;};
+  rec.onend=()=>{if(btn)btn.classList.remove('rec');if(lbl)lbl.textContent='Tap to speak';S.isRec=false;S.recTarget=null;const ta=document.getElementById(tid);if(ta)ta.value=final.trim();};
+  rec.start();
+}
+
+/* ── LOCAL EXTRACTION FALLBACK ───────────────────────────── */
+/* Used only when the AI API is unreachable.
+   Extracts lessons directly from the user's own debrief text —
+   never inserts hardcoded generic content. */
+function inferTag(text,phase){
+  const t=text.toLowerCase(),p=(phase||'').toLowerCase();
+  if(t.includes('concrete')||t.includes('pour')||t.includes('excavat')||t.includes('civil')||t.includes('foundation'))return'construction';
+  if(t.includes('oem')||t.includes('vendor')||t.includes('supplier')||t.includes('contractor'))return'supplier';
+  if(t.includes('cost')||t.includes('budget')||t.includes('payment')||t.includes('invoice')||t.includes('commercial'))return'commercial';
+  if(t.includes('safety')||t.includes('ehs')||t.includes('hazard')||t.includes('incident'))return'safety';
+  if(t.includes('programme')||t.includes('schedule')||t.includes('delay')||t.includes('late'))return'planning';
+  if(t.includes('permit')||t.includes('compliance')||t.includes('induction')||t.includes('regulation'))return'compliance';
+  if(t.includes('spec')||t.includes('technical')||t.includes('vibration')||t.includes('alignment'))return'technical';
+  if(p.includes('procurement')||p.includes('rfq'))return'commercial';
+  if(p.includes('groundwork')||p.includes('civil'))return'construction';
+  if(p.includes('commission'))return'technical';
+  if(p.includes('training')||p.includes('handover'))return'supplier';
+  if(p.includes('close'))return'commercial';
+  return'process';
+}
+function extractLocally(well,badly,proj,phase){
+  const lessons=[];
+  const cap=s=>s.charAt(0).toUpperCase()+s.slice(1)+(s.slice(-1)==='.'?'':'.');
+  if(well&&well.trim().length>10)
+    lessons.push({type:'good',text:cap(well.trim()),tag:inferTag(well,phase)});
+  if(badly&&badly.trim().length>10){
+    const t=badly.toLowerCase();
+    const isRisk=t.includes('delay')||t.includes('late')||t.includes('overrun')||t.includes('fail')||t.includes('broke')||t.includes('incident')||t.includes('wrong');
+    lessons.push({type:isRisk?'risk':'action',text:cap(badly.trim()),tag:inferTag(badly,phase)});
+  }
+  return lessons;
+}
+
+/* ── SUBMIT DEBRIEF ──────────────────────────────────────── */
+async function submitDebrief(){
+  const proj=document.getElementById('proj-name')?.value.trim()||'';
+  const phase=document.getElementById('proj-phase')?.value||'';
+  const well=document.getElementById('went-well')?.value.trim()||'';
+  const badly=document.getElementById('went-badly')?.value.trim()||'';
+  if(!well&&!badly){alert('Please describe at least one thing that happened this week.');return;}
+
+  const btn=document.getElementById('sub-btn');
+  if(btn){btn.disabled=true;btn.innerHTML='<div class="sp"></div> Processing…';}
+  const out=document.getElementById('cap-out');
+  if(out)out.innerHTML=`<div class="proc"><div class="sp"></div><div style="font-size:12px;color:var(--text);">Sending to AI for interpretation<span class="think"><span>.</span><span>.</span><span>.</span></span></div></div>`;
+
+  const prompt=`You are a project lessons-learned AI for DS Smith's engineering and project management team.
+
+A project manager has submitted their weekly debrief. Extract clear, specific, actionable lessons ONLY from what they have written below. Do not invent or generalise — base every lesson directly on their words.
+
+Project: ${proj||'Not specified'}
+Phase: ${phase||'Not specified'}
+What went well this week: ${well||'Nothing noted'}
+What did not go so well this week: ${badly||'Nothing noted'}
+
+Extract 2-5 lessons. Return ONLY a valid JSON array with no markdown, no explanation, no preamble.
+
+Each object must have exactly:
+- "type": one of "good", "risk", "action"
+- "text": 1-2 sentence lesson written as future guidance, grounded in the specific situation described above
+- "tag": one of "construction", "supplier", "technical", "process", "compliance", "commercial", "planning", "safety"
+
+Example: [{"type":"risk","text":"Always confirm X before Y to avoid Z.","tag":"planning"}]`;
+
+  let aiLessons=null, aiError=null;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})
+    });
+    if(!res.ok){
+      const e=await res.json().catch(()=>({}));
+      throw new Error(`API ${res.status}: ${e.error?.message||res.statusText}`);
+    }
+    const data=await res.json();
+    const raw=data.content.map(c=>c.text||'').join('').replace(/```json|```/g,'').trim();
+    const parsed=JSON.parse(raw);
+    if(!Array.isArray(parsed)||!parsed.length)throw new Error('AI returned empty array');
+    aiLessons=parsed.filter(l=>['good','risk','action'].includes(l.type)&&l.text&&l.tag);
+    if(!aiLessons.length)throw new Error('AI returned lessons with invalid structure');
+  }catch(e){
+    aiError=e.message||'Unknown error';
+    aiLessons=extractLocally(well,badly,proj,phase);
+  }
+
+  if(!aiLessons.length){
+    if(out)out.innerHTML=`<div class="err-box"><i class="ti ti-alert-circle" style="font-size:15px;flex-shrink:0;"></i><div>Could not extract lessons — please ensure you have described at least one event in detail.</div></div>`;
+    if(btn){btn.disabled=false;btn.innerHTML='<i class="ti ti-sparkles"></i> Extract lessons and save to knowledge base';}
+    return;
+  }
+
+  /* Assign sequential IDs from highest existing */
+  let nxt=nextId(S.lessons);
+  const now=Date.now();
+  const u=USERS[S.user];
+  const newLessons=aiLessons.map(l=>({
+    id:nxt++,
+    user:u.name,
+    project:proj||'Unspecified',
+    phase:phase||'Unspecified',
+    type:l.type,
+    text:l.text,
+    tag:l.tag,
+    date:now,
+    weekOf:getWeekString()
+  }));
+
+  const updated=[...S.lessons,...newLessons];
+  saveLessons(updated);
+  const meta=S.meta;meta.submissions[u.name]=now;saveMeta(meta);
+
+  const idRange=newLessons.length===1?`ID ${newLessons[0].id}`:`IDs ${newLessons[0].id}–${newLessons[newLessons.length-1].id}`;
+  if(out)out.innerHTML=`
+    ${aiError?`<div class="warn-box"><i class="ti ti-alert-triangle" style="font-size:15px;flex-shrink:0;margin-top:1px;"></i><div><strong>AI service was unavailable</strong> (${aiError}). Lessons have been extracted directly from your debrief text and saved.</div></div>`:''}
+    <div class="ok"><i class="ti ti-circle-check" style="font-size:15px;"></i>${newLessons.length} lesson${newLessons.length!==1?'s':''} saved (${idRange} · repository total: ${updated.length}).</div>
+    <div class="card"><div class="ct">Lessons saved</div>
+    ${newLessons.map((l,i)=>`
+      <div class="lc ${l.type}" style="animation-delay:${i*.1}s">
+        <div class="li ${l.type}"><i class="ti ti-${l.type==='good'?'circle-check':l.type==='risk'?'alert-triangle':'bulb'}"></i></div>
+        <div>
+          <div class="lt ${l.type}">${l.type==='good'?'Best practice':l.type==='risk'?'Risk / watch out':'Recommended action'}</div>
+          <div class="lx">${l.text}</div>
+          <div style="display:flex;gap:5px;margin-top:3px;"><span class="tag">${l.tag}</span><span class="tag">ID ${l.id}</span></div>
+        </div>
+      </div>`).join('')}
+    </div>`;
+
+  set({lessons:updated,meta});
+  if(btn){btn.disabled=false;btn.innerHTML='<i class="ti ti-sparkles"></i> Extract lessons and save to knowledge base';}
+}
+
+/* ── QUERY ───────────────────────────────────────────────── */
+async function runQuery(){
+  const q=document.getElementById('q-input')?.value.trim()||'';if(!q)return;
+  const btn=document.getElementById('q-btn');
+  if(btn){btn.disabled=true;btn.innerHTML='<div class="sp" style="width:13px;height:13px;margin:0;"></div>';}
+  const out=document.getElementById('q-out');
+  const relevant=getRelevant(q,S.lessons,25),top=relevant.slice(0,20);
+  if(out)out.innerHTML=`<div class="proc"><div class="sp"></div><div style="font-size:12px;color:var(--text);">Scoring ${S.lessons.length} lessons — ${relevant.length} relevant — querying AI<span class="think"><span>.</span><span>.</span><span>.</span></span></div></div>`;
+  const ctx=top.map(l=>`[${l.type.toUpperCase()}|${l.tag}|${l.phase}|${l.project}] ${l.text}`).join('\n');
+  const prompt=`You are a project knowledge AI for DS Smith's engineering and project management team.
+
+The PM is asking: "${q}"
+
+The following lessons have been retrieved from the live knowledge base, ranked by relevance:
+${ctx}
+
+Based specifically on these lessons (and general industrial PM knowledge where genuine gaps exist), provide 5-7 specific, actionable insights directly relevant to the query. Reference the actual lessons above — do not give generic advice that ignores them.
+
+Return ONLY valid JSON:
+{"summary":"one sentence describing what the knowledge base found","insights":[{"text":"specific actionable insight","source":"project name or General best practice","type":"risk or good or action"}],"sources":["project names referenced"]}`;
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1200,messages:[{role:'user',content:prompt}]})});
+    if(!res.ok)throw new Error(`API ${res.status}`);
+    const data=await res.json();
+    const result=JSON.parse(data.content.map(c=>c.text||'').join('').replace(/```json|```/g,'').trim());
+    if(out)out.innerHTML=`<div class="rc">
+      <div class="rh">
+        <div class="ab"><i class="ti ti-brain" style="font-size:11px;"></i> AI INSIGHT</div>
+        <span style="font-size:12px;color:var(--text);flex:1;">${result.summary}</span>
+        <span style="font-size:10px;color:var(--text3);font-family:monospace;">${result.insights.length} insights · ${top.length} lessons read</span>
+      </div>
+      ${result.insights.map((ins,i)=>`
+        <div class="ins" style="animation-delay:${i*.07}s">
+          <div class="in">${i+1}</div>
+          <div style="flex:1;">
+            <div class="ix">${ins.text}</div>
+            <div style="display:flex;align-items:center;gap:6px;margin-top:4px;">
+              <span class="tag">${ins.source}</span>
+              ${ins.type?`<span style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:${ins.type==='risk'?'var(--red)':ins.type==='good'?'var(--green)':'var(--orange)'}">${ins.type}</span>`:''}
+            </div>
+          </div>
+        </div>`).join('')}
+      <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;padding-top:9px;border-top:1px solid var(--border);">
+        <span style="font-size:10px;color:var(--text3);margin-top:1px;">Projects referenced:</span>
+        ${(result.sources||[]).map(s=>`<span class="sc2">${s}</span>`).join('')}
+      </div>
+    </div>`;
+  }catch{
+    /* Fallback: show actual scored lessons — never hardcoded content */
+    if(out)out.innerHTML=`<div class="rc">
+      <div class="rh">
+        <div class="ab"><i class="ti ti-database" style="font-size:11px;"></i> DIRECT RETRIEVAL</div>
+        <span style="font-size:12px;color:var(--text);flex:1;">AI unavailable — showing top ${Math.min(top.length,6)} lessons scored against your query</span>
+      </div>
+      ${top.slice(0,6).map((l,i)=>`
+        <div class="ins" style="animation-delay:${i*.07}s">
+          <div class="in">${i+1}</div>
+          <div style="flex:1;">
+            <div class="ix">${l.text}</div>
+            <div style="display:flex;gap:5px;margin-top:4px;">
+              <span class="tag">${l.project}</span>
+              <span class="tag">${l.phase}</span>
+              <span style="font-size:9px;font-weight:700;text-transform:uppercase;color:${l.type==='risk'?'var(--red)':l.type==='good'?'var(--green)':'var(--orange)'};">${l.type}</span>
+            </div>
+          </div>
+        </div>`).join('')}
+    </div>`;
+  }
+  if(btn){btn.disabled=false;btn.innerHTML='<i class="ti ti-sparkles"></i> Ask';}
+}
+function setQ(q){const i=document.getElementById('q-input');if(i){i.value=q;runQuery();}}
+
+/* ── ADMIN ───────────────────────────────────────────────── */
+function tryLogin(){const pw=document.getElementById('a-pw')?.value||'';if(pw==='techex')set({isAdmin:true,showLogin:false,adminErr:''});else set({adminErr:'Incorrect password.'});}
+function logout(){set({isAdmin:false});}
+function dlCSV(){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([toCSV(S.lessons)],{type:'text/csv'}));
+  a.download='pkd_lessons_'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click();
+}
+function uploadCSV(e){
+  const file=e.target.files[0];if(!file)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    try{
+      const p=fromCSV(ev.target.result);
+      if(!p.length)throw new Error('empty');
+      saveLessons(p);set({lessons:p});
+      alert(`Repository updated — ${p.length} lessons loaded. Next ID will be ${nextId(p)}.`);
+    }catch{alert('Could not parse CSV. Please use a file exported from this system.');}
+  };
+  r.readAsText(file);
+}
+function resetToSeed(){
+  if(!confirm('Reset to 97 seed lessons? All lessons added since last reset will be lost.'))return;
+  const s=SEED.map(l=>({...l}));saveLessons(s);set({lessons:s});
+}
+function switchView(v){
+  if(v==='admin'&&!S.isAdmin){set({showLogin:true,view:'admin'});return;}
+  set({view:v});
+}
+
+/* ── RENDER ──────────────────────────────────────────────── */
+function render(){
+  document.getElementById('app').innerHTML=`
+    <div style="min-height:100vh;display:flex;flex-direction:column;">
+      ${rTopbar()}
+      ${rDevBanner()}
+      ${rNav()}
+      <div class="main">
+        ${S.showLogin?rLogin():''}
+        ${S.view==='capture'?rCapture():''}
+        ${S.view==='query'?rQuery():''}
+        ${S.view==='dashboard'?rDashboard():''}
+        ${S.view==='admin'&&S.isAdmin?rAdmin():''}
+        ${S.view==='admin'&&!S.isAdmin&&!S.showLogin?rCapture():''}
+      </div>
+    </div>`;
+  document.getElementById('u-sw')?.addEventListener('click',()=>set({user:(S.user+1)%USERS.length}));
+}
+
+function rTopbar(){
+  const u=USERS[S.user];
+  return`<div class="tb">
+    <div class="tb-brand">
+      <div class="tb-icon">
+        <svg width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="5" y="7" width="16" height="20" rx="2" stroke="white" stroke-width="1.5" fill="none"/>
+          <rect x="7" y="5" width="16" height="20" rx="2" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" fill="none"/>
+          <line x1="8" y1="12" x2="18" y2="12" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="8" y1="15.5" x2="18" y2="15.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="8" y1="19" x2="14" y2="19" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="25" cy="25" r="5" fill="none" stroke="#F26522" stroke-width="1.5"/>
+          <line x1="25" y1="22.5" x2="25" y2="25" stroke="#F26522" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="25" cy="26.5" r="0.75" fill="#F26522"/>
+        </svg>
+      </div>
+      <div class="tb-divider"></div>
+      <div class="tb-wordmark">
+        <span class="tb-name">Project Knowledge Database</span>
+        <div class="tb-meta">
+          <span class="tb-ver">${VER}</span>
+          <span class="tb-dev-badge">${BUILD}</span>
+          <span class="tb-ver">· DS Smith Engineering</span>
+        </div>
+      </div>
+    </div>
+    <div class="tb-sp"></div>
+    ${S.isAdmin?`<button class="tb-ibtn on" onclick="logout()"><i class="ti ti-shield-check"></i> Admin active</button>`:''}
+    <div class="tb-user" id="u-sw">
+      <div class="av">${u.initials}</div>
+      <span>${u.name}</span>
+      <i class="ti ti-chevron-down" style="font-size:10px;"></i>
+    </div>
+  </div>`;
+}
+
+function rDevBanner(){
+  return`<div class="dev-banner">
+    <i class="ti ti-code" style="font-size:13px;"></i>
+    <strong>Development build ${VER}-dev</strong> — not for release. AI lesson extraction will warn clearly if the AI service is unavailable and fall back to direct text extraction from your debrief.
+  </div>`;
+}
+
+function rNav(){
+  return`<div class="nav">
+    <button class="nb ${S.view==='capture'?'on':''}" onclick="switchView('capture')"><i class="ti ti-pencil-plus"></i>Log this week</button>
+    <button class="nb ${S.view==='query'?'on':''}" onclick="switchView('query')"><i class="ti ti-search"></i>Ask the knowledge base</button>
+    <button class="nb ${S.view==='dashboard'?'on':''}" onclick="switchView('dashboard')"><i class="ti ti-layout-dashboard"></i>Team dashboard</button>
+    <button class="nb ${S.view==='admin'?'on':''}" onclick="switchView('admin')"><i class="ti ti-shield"></i>Admin</button>
+  </div>`;
+}
+
+function rCapture(){
+  const u=USERS[S.user];
+  const nxt=nextId(S.lessons);
+  return`<div>
+    <div class="pt">Weekly debrief</div>
+    <p class="ps">Describe what happened this week. The AI will extract structured lessons directly from your description and save them to the knowledge base.</p>
+    <div class="wb"><i class="ti ti-calendar" style="font-size:11px;"></i>${getWeekString()} · ${u.name} · ${u.role} · Next lesson ID: ${nxt}</div>
+    <div class="card">
+      <div class="ct">Project details</div>
+      <div class="g2">
+        <div class="fl"><label>Project name</label><input class="fi" id="proj-name" placeholder="e.g. Line 4 Foundation Works" type="text"></div>
+        <div class="fl"><label>Project phase</label>
+          <select class="fi" id="proj-phase">
+            <option value="">Select phase…</option>
+            <option>Concept / Design</option>
+            <option>RFQ / Procurement</option>
+            <option>Groundworks / Civil</option>
+            <option>Installation</option>
+            <option>Commissioning</option>
+            <option>Training / Handover</option>
+            <option>Close-out</option>
+          </select>
+        </div>
+      </div>
+      <div class="g2" style="margin-bottom:12px;">
+        <div>
+          <div style="font-size:11px;font-weight:500;color:var(--text2);margin-bottom:4px;display:flex;align-items:center;gap:5px;"><span class="dot g"></span>What went well this week?</div>
+          <textarea class="fi" id="went-well" style="height:130px;" placeholder="Describe anything that worked well — processes, decisions, vendor performance, site coordination…"></textarea>
+          <button class="vb" id="vw" onclick="toggleVoice('went-well','vw')"><i class="ti ti-microphone"></i><span id="vw-l">Tap to speak</span></button>
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:500;color:var(--text2);margin-bottom:4px;display:flex;align-items:center;gap:5px;"><span class="dot r"></span>What didn't go so well?</div>
+          <textarea class="fi" id="went-badly" style="height:130px;" placeholder="Describe any issues, delays, surprises, vendor failures, or things you'd do differently…"></textarea>
+          <button class="vb" id="vb2" onclick="toggleVoice('went-badly','vb2')"><i class="ti ti-microphone"></i><span id="vb2-l">Tap to speak</span></button>
+        </div>
+      </div>
+      <button class="bp w" id="sub-btn" onclick="submitDebrief()"><i class="ti ti-sparkles"></i> Extract lessons and save to knowledge base</button>
+    </div>
+    <div id="cap-out"></div>
+  </div>`;
+}
+
+function rQuery(){
+  return`<div>
+    <div class="pt">Ask the knowledge base</div>
+    <p class="ps">Describe what you're about to do. The system scores all ${S.lessons.length} lessons for relevance, selects the best matches, and synthesises specific recommendations.</p>
+    <div class="card" style="padding:14px 16px;">
+      <div style="display:flex;gap:8px;margin-bottom:9px;">
+        <input class="fi" id="q-input" style="flex:1;" placeholder="e.g. I am about to write an RFQ for a machine foundation — what should I include?" type="text" onkeydown="if(event.key==='Enter')runQuery()">
+        <button class="bp" id="q-btn" onclick="runQuery()"><i class="ti ti-sparkles"></i> Ask</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <span style="font-size:10px;color:var(--text3);margin-top:3px;">Try:</span>
+        <button class="chip" onclick="setQ('I am writing an RFQ for a machine foundation — what lessons should I include to avoid common issues?')"><i class="ti ti-file-text" style="font-size:11px;"></i> Foundation RFQ</button>
+        <button class="chip" onclick="setQ('We are about to commission a new robot welding cell — what should I be aware of?')"><i class="ti ti-robot" style="font-size:11px;"></i> Robot commissioning</button>
+        <button class="chip" onclick="setQ('I need to write a technical specification for a new conveyor system')"><i class="ti ti-settings" style="font-size:11px;"></i> Technical spec</button>
+        <button class="chip" onclick="setQ('What training requirements should I specify when procuring a new machine from an OEM?')"><i class="ti ti-school" style="font-size:11px;"></i> OEM training</button>
+        <button class="chip" onclick="setQ('I am about to start groundworks and civils for a new production cell — what do I need to know?')"><i class="ti ti-building" style="font-size:11px;"></i> Groundworks</button>
+        <button class="chip" onclick="setQ('What should I do at project close-out to ensure everything is properly finished?')"><i class="ti ti-flag" style="font-size:11px;"></i> Close-out</button>
+      </div>
+    </div>
+    <div id="q-out"></div>
+  </div>`;
+}
+
+function rDashboard(){
+  const sub=USERS.filter(u=>getStatus(u.name,S.meta)==='submitted').length;
+  const due=USERS.filter(u=>getStatus(u.name,S.meta)==='due').length;
+  const ov=USERS.filter(u=>getStatus(u.name,S.meta)==='overdue').length;
+  const good=S.lessons.filter(l=>l.type==='good').length;
+  const risk=S.lessons.filter(l=>l.type==='risk').length;
+  const action=S.lessons.filter(l=>l.type==='action').length;
+  return`<div>
+    <div class="pt">Team dashboard</div>
+    <p class="ps">Submitted = within 5 days · Due = 5–8 days · Overdue = 8+ days since last entry.</p>
+    <div class="g4" style="margin-bottom:14px;">
+      <div class="sc"><div class="sn" style="color:var(--green);">${sub}</div><div class="sl">Submitted this week</div></div>
+      <div class="sc"><div class="sn" style="color:var(--amber);">${due}</div><div class="sl">Due soon</div></div>
+      <div class="sc"><div class="sn" style="color:var(--red);">${ov}</div><div class="sl">Overdue</div></div>
+      <div class="sc"><div class="sn" style="color:var(--orange);">${S.lessons.length}</div><div class="sl">Lessons in repository</div></div>
+    </div>
+    <div class="card">
+      <div class="ct">Submission status — ${getWeekString()}</div>
+      <table class="tt">
+        <thead><tr><th>Name</th><th>Role</th><th>Last submission</th><th>Lessons</th><th>Status</th></tr></thead>
+        <tbody>
+          ${USERS.map(u=>{
+            const s=getStatus(u.name,S.meta),ts=S.meta.submissions[u.name];
+            const cnt=S.lessons.filter(l=>l.user===u.name).length;
+            return`<tr>
+              <td><div style="display:flex;align-items:center;gap:7px;"><div class="av">${u.initials}</div>${u.name}</div></td>
+              <td style="color:var(--text2);">${u.role}</td>
+              <td style="font-family:monospace;font-size:11px;color:var(--text2);">${daysAgo(ts)}</td>
+              <td>${cnt}</td>
+              <td><span class="pill ${s[0]}">${s==='submitted'?'✓ Submitted':s==='due'?'⏳ Due':'⚠ Overdue'}</span></td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="ct">Knowledge base breakdown</div>
+      <div class="g3">
+        <div style="padding:12px;background:var(--green-bg);border-radius:var(--r);text-align:center;border:1px solid var(--green-b);">
+          <div style="font-size:24px;font-weight:600;color:var(--green);">${good}</div>
+          <div style="font-size:11px;color:var(--green);margin-top:2px;">Best practices</div>
+        </div>
+        <div style="padding:12px;background:var(--red-bg);border-radius:var(--r);text-align:center;border:1px solid var(--red-b);">
+          <div style="font-size:24px;font-weight:600;color:var(--red);">${risk}</div>
+          <div style="font-size:11px;color:var(--red);margin-top:2px;">Risks identified</div>
+        </div>
+        <div style="padding:12px;background:var(--orange-l);border-radius:var(--r);text-align:center;border:1px solid var(--orange-m);">
+          <div style="font-size:24px;font-weight:600;color:var(--orange);">${action}</div>
+          <div style="font-size:11px;color:var(--orange);margin-top:2px;">Recommended actions</div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function rAdmin(){
+  const nxt=nextId(S.lessons);
+  return`<div>
+    <div class="pt">Admin panel</div>
+    <p class="ps">Repository management. <strong>${S.lessons.length} lessons</strong> stored · next ID will be <strong>${nxt}</strong>.</p>
+    <div class="card">
+      <div class="ct">Download repository</div>
+      <p style="font-size:12px;color:var(--text2);margin-bottom:12px;">Export all ${S.lessons.length} lessons as CSV for backup or external editing.</p>
+      <button class="bp" onclick="dlCSV()"><i class="ti ti-download"></i> Download pkd_lessons.csv</button>
+    </div>
+    <div class="card">
+      <div class="ct">Upload repository</div>
+      <p style="font-size:12px;color:var(--text2);margin-bottom:12px;">Replace the knowledge base with a CSV file. Must match the exported format. <strong>Overwrites all existing data.</strong></p>
+      <label style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;background:var(--bg);border:1px solid var(--border2);border-radius:var(--r);cursor:pointer;font-size:12px;font-weight:500;transition:all .15s;" onmouseover="this.style.borderColor='var(--orange)';this.style.color='var(--orange)'" onmouseout="this.style.borderColor='var(--border2)';this.style.color=''">
+        <i class="ti ti-file-upload"></i> Choose CSV file
+        <input type="file" accept=".csv" onchange="uploadCSV(event)" style="display:none;">
+      </label>
+    </div>
+    <div class="card">
+      <div class="ct">Reset to seed data</div>
+      <p style="font-size:12px;color:var(--text2);margin-bottom:12px;">Reset the repository back to the 97 built-in seed lessons (IDs 1–97).</p>
+      <button class="bs" onclick="resetToSeed()"><i class="ti ti-refresh"></i> Reset to 97 seed lessons</button>
+    </div>
+    <div class="card">
+      <div class="ct">Repository preview — ${S.lessons.length} lessons · next ID: ${nxt}</div>
+      <table class="tt" style="font-size:11px;">
+        <thead><tr><th>ID</th><th>User</th><th>Project</th><th>Phase</th><th>Type</th><th>Tag</th><th>Date</th></tr></thead>
+        <tbody>
+          ${[...S.lessons].sort((a,b)=>b.id-a.id).slice(0,12).map(l=>`
+            <tr>
+              <td style="font-family:monospace;color:var(--text3);">${l.id}</td>
+              <td>${l.user||'—'}</td>
+              <td>${l.project||'—'}</td>
+              <td style="color:var(--text2);font-size:10px;">${l.phase||'—'}</td>
+              <td><span style="font-size:9px;font-weight:700;text-transform:uppercase;color:${l.type==='risk'?'var(--red)':l.type==='good'?'var(--green)':'var(--orange)'};">${l.type}</span></td>
+              <td><span class="tag" style="margin:0;">${l.tag||'—'}</span></td>
+              <td style="font-family:monospace;color:var(--text3);">${l.date?new Date(l.date).toLocaleDateString('en-GB'):''}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+      ${S.lessons.length>12?`<p style="font-size:11px;color:var(--text3);margin-top:8px;">Showing 12 most recent of ${S.lessons.length} total.</p>`:''}
+    </div>
+    <div style="text-align:right;margin-top:4px;">
+      <button class="bs" onclick="logout()"><i class="ti ti-logout"></i> Sign out of admin</button>
+    </div>
+  </div>`;
+}
+
+function rLogin(){
+  return`<div class="mo">
+    <div class="md">
+      <div style="display:flex;align-items:center;gap:9px;margin-bottom:5px;">
+        <div style="width:30px;height:30px;background:var(--orange-l);border-radius:5px;display:flex;align-items:center;justify-content:center;">
+          <i class="ti ti-shield" style="color:var(--orange);"></i>
+        </div>
+        <div style="font-size:15px;font-weight:600;">Admin access</div>
+      </div>
+      <p style="font-size:12px;color:var(--text2);margin-bottom:16px;">Enter the admin password to access repository management.</p>
+      <div class="fl">
+        <label>Password</label>
+        <input class="fi" id="a-pw" type="password" placeholder="Enter password" onkeydown="if(event.key==='Enter')tryLogin()">
+        ${S.adminErr?`<div class="err">${S.adminErr}</div>`:''}
+      </div>
+      <div style="display:flex;gap:7px;margin-top:4px;">
+        <button class="bp" style="flex:1;" onclick="tryLogin()">Sign in</button>
+        <button class="bs" onclick="set({showLogin:false,adminErr:'',view:'capture'})">Cancel</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+render();
+</script>
+</body>
+</html>
